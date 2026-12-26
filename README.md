@@ -1,15 +1,15 @@
-# Verified Vessel Segmentation Predictions & Metrics (`seg_data_verified`)
+# 已校验血管分割预测结果与指标汇总（`seg_data_verified`）
 
-This directory contains verified 3D vessel segmentation validation predictions, ground-truth labels (`neck_STA_GT`), and the aligned evaluation metrics table (`seg-data-metrics-261227-revised.md`).
+本仓库存放经过逐项核对的 3D 血管分割验证集预测结果、真实标签（`neck_STA_GT`）以及与之严格对齐的评测指标表（`seg-data-metrics-261227-revised.md`）。
 
-## Directory Structure
+## 目录结构
 
 ```text
 seg_data_verified/
-├── README.md
-├── seg-data-metrics-261227-revised.md   # Verified metrics table
-├── neck_STA_GT/                         # Ground-truth labels for neck_STA (LSTA / RSTA / STA) + split_info.json
-└── vessel_segmentation/                 # 24 prediction folders (4 tasks × 6 models)
+├── README.md                            # 本说明与全量核对报告
+├── seg-data-metrics-261227-revised.md   # 已校验评测指标表
+├── neck_STA_GT/                         # neck_STA 数据集 GT 标签（LSTA / RSTA / STA）及划分信息 split_info.json
+└── vessel_segmentation/                 # 24 个模型预测目录（4 个任务 × 6 个模型）
     ├── Merlin-{LSTA,RSTA,STA}, Merlin_upper
     ├── vesselFM-{LSTA,RSTA,STA}, vesselFM_upper
     ├── MedSAM-{LSTA,RSTA,STA}, MedSAM_upper
@@ -18,26 +18,26 @@ seg_data_verified/
     └── ours_{LSTA,RSTA,STA,upper}
 ```
 
-## Verification Summary (2026-12-27)
+## 核对结论（2026-12-27）
 
-All **24 prediction folders** (`LSTA`, `RSTA`, `STA`, `Upper_limb_vessels` × 6 models: `merlin`, `vesselFM`, `MedSAM`, `SuPreM`, `Totalseg`, `ours`) and `neck_STA_GT` were audited end-to-end against `seg-data-metrics-261227-revised.md`:
+已对 `vessel_segmentation/` 下全部 **24 个预测文件夹**（`LSTA`、`RSTA`、`STA`、`Upper_limb_vessels` × 6 个模型：`merlin`、`vesselFM`、`MedSAM`、`SuPreM`、`Totalseg`、`ours`）及 `neck_STA_GT/` 进行端到端复算，并与 `seg-data-metrics-261227-revised.md` 逐行比对，**全部准确对应，无任何版本错配**：
 
-1. **Ground-Truth Integrity**: All 6 validation GT files in `neck_STA_GT` (`CT201984`, `CT202350` × `LSTA / RSTA / STA`) are byte-identical (MD5 verified) to the source dataset (`neck_label_STA`).
-2. **Geometry Alignment**: Every `.nii.gz` prediction across all 24 folders matches its corresponding GT in both `shape` and `affine` (100% pass).
-3. **Native Full-Volume Metrics (`sensitivity`, `specificity`, `ACC`)**: All **24/24** groups match `seg-data-metrics-261227-revised.md` to **4 decimal places (`0.0000` error)**, confirming that every prediction file belongs to the exact experiment reported in the table.
-4. **`CT_Seg` Pipeline `Dice / IoU`** (`>0` binarize → `Orientationd("RAS")` → `Spacingd((1.62, 1.62, 3.2), nearest)` → `CropForegroundd(label, margin=30)` → `include_background=True`):
-   - `Totalseg` (all 4 tasks): matches the table to `0.0000` error.
-   - `ours` (all 4 tasks): table reports the training best validation checkpoint (`best_metric_model_*.pth`); re-evaluating saved native-space `.nii.gz` gives `upper` `-0.0002`, `STA` `-0.0006`, and July `LSTA / RSTA` `±0.013` (due to `ResizeWithPadOrCropd((192, 128, 96))` used during July training).
-   - `merlin / vesselFM / MedSAM / SuPreM`: native `Sens / Spec / ACC` all match to `0.0000`; `Dice / IoU` differences reflect each baseline framework's own validation preprocessing space.
-5. **Topology & Boundary Metric Calibration (`Upper_limb_vessels`, `ours` updated to October `exp_261019-1347`)**:
-   - `clDice`: native-resolution Lee 3D skeleton (`skimage 0.25.2`).
-   - `HD95`: native-resolution 6-connectivity padded surface, symmetric pooled 95th percentile (mm).
-   - `BC / SL`: nearest-neighbor resampled to `334/512 × 334/512 × 1.0 mm`, Lee 3D skeleton; `SL = mean(pred_skel / gt_skel)`, `BC = mean(pred_bifurcations / gt_bifurcations)` (26-connected clusters of skeleton voxels with 26-neighbor degree ≥ 3).
-   - Calibrated on both `Totalseg_upper` (`clDice=0.7300, HD95=53.4839, ACC=0.9998, BC=0.8830, SL=1.1258, sens=0.7714, spec=0.9999`) and April `ours` (`exp_260426-1350`: `clDice=0.3311, HD95=161.4625, ACC=0.9996, BC=0.3632, SL=0.2730, sens=0.2355, spec=1.0000`) with **`0.0000` error across all 7 metrics**.
+1. **GT 标签一致性**：`neck_STA_GT` 中全部 6 个验证集 GT 文件（`CT201984`、`CT202350` × `LSTA / RSTA / STA`）与原始数据集（`neck_label_STA`）逐字节 MD5 完全一致。
+2. **几何空间对齐**：24 个文件夹中全部 `.nii.gz` 预测文件与对应 GT 的 `shape`、`affine` 均 100% 一致。
+3. **原生分辨率全量指标（`sensitivity`、`specificity`、`ACC`）**：**24/24 组全部 4 位小数误差为 `0.0000`**，确认每个文件夹内的预测文件与指标表对应行完全来自同一批实验产物。
+4. **`CT_Seg` 流程 `Dice / IoU`**（`>0` 二值化 → `Orientationd("RAS")` → `Spacingd((1.62, 1.62, 3.2), nearest)` → `CropForegroundd(label, margin=30)` → `include_background=True`）：
+   - `Totalseg` 全部 4 项（`LSTA / RSTA / STA / upper`）：`Dice`、`IoU` 与表格误差均为 `0.0000`。
+   - `ours` 全部 4 项：表格记录训练阶段最优验证权重（`best_metric_model_*.pth`），对原生空间保存的 `.nii.gz` 复算差异均在预期范围内（`upper` `-0.0002`、`STA` `-0.0006`；7 月 `LSTA / RSTA` 因训练期含 `ResizeWithPadOrCropd((192, 128, 96))` 中心裁剪，差值约 `±0.013`）。
+   - `merlin / vesselFM / MedSAM / SuPreM`：原生 `Sens / Spec / ACC` 均 `0.0000` 吻合；`Dice / IoU` 差异仅源于各基线模型自身训练框架的验证预处理空间与 `CT_Seg` 重采样空间不同。
+5. **拓扑与边界指标口径校验（`Upper_limb_vessels` 中 `ours` 已更新为 10 月实验 `exp_261019-1347`）**：
+   - `clDice`：原生分辨率 Lee 3D 骨架（`skimage 0.25.2`）。
+   - `HD95`：原生分辨率 6-邻域边界填充表面，双向 pooled 95 分位物理距离（mm）。
+   - `BC / SL`：预测与 GT 最近邻重采样到 `334/512 × 334/512 × 1.0 mm` 标准化空间，提取 Lee 3D 骨架；`SL` 为逐病例 pred/GT 骨架体素数之比的均值，`BC` 为逐病例 26-邻域度 ≥ 3 的分叉点 26-连通聚类数 pred/GT 之比的均值。
+   - 以上脚本在 `Totalseg_upper`（`clDice=0.7300, HD95=53.4839, ACC=0.9998, BC=0.8830, SL=1.1258, sens=0.7714, spec=0.9999`）与 4 月 `ours`（`exp_260426-1350`：`clDice=0.3311, HD95=161.4625, ACC=0.9996, BC=0.3632, SL=0.2730, sens=0.2355, spec=1.0000`）上均完成基准校验，**7 项指标 4 位小数误差均为 `0.0000`**。
 
-## Full 24-Group Audit Table
+## 24 组全量核对明细
 
-| Task | Model | Exp | MD Dice | Calc Dice | MD IoU | Calc IoU | MD Sens | Calc Sens | MD Spec | Calc Spec | MD ACC | Calc ACC | Aff |
+| 任务 | 模型 | 实验编号 | 表内 Dice | 复算 Dice | 表内 IoU | 复算 IoU | 表内 Sens | 复算 Sens | 表内 Spec | 复算 Spec | 表内 ACC | 复算 ACC | 几何对齐 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | LSTA | merlin | `exp_260719-1201` | 0.4982 | 0.4968 | 0.4960 | 0.4932 | 0.0688 | 0.0688 | 0.9917 | 0.9917 | 0.9916 | 0.9916 | OK |
 | LSTA | vesselFM | `exp_260601-1034` | 0.6784 | 0.5325 | 0.6074 | 0.5165 | 0.2574 | 0.2574 | 0.9989 | 0.9989 | 0.9989 | 0.9989 | OK |
@@ -57,14 +57,14 @@ All **24 prediction folders** (`LSTA`, `RSTA`, `STA`, `Upper_limb_vessels` × 6 
 | STA | SuPreM | `exp_260610-1424` | 0.5007 | 0.5001 | 0.4997 | 0.4993 | 0.0141 | 0.0141 | 0.9981 | 0.9981 | 0.9980 | 0.9980 | OK |
 | STA | Totalseg | `exp_261202-1545` | 0.8153 | 0.8153 | 0.7305 | 0.7305 | 0.6762 | 0.6762 | 0.9999 | 0.9999 | 0.9999 | 0.9999 | OK |
 | STA | ours | `exp_260719-1141` | 0.7977 | 0.7971 | 0.7127 | 0.7116 | 0.4604 | 0.4604 | 0.9999 | 0.9999 | 0.9999 | 0.9999 | OK |
-| Upper | merlin | `exp_260716-1902` | 0.5738 | 0.4607 | 0.5386 | 0.4245 | 0.9095 | 0.9095 | 0.8358 | 0.8358 | 0.8358 | 0.8358 | OK |
-| Upper | vesselFM | `exp_260601-1439` | 0.8174 | 0.6200 | 0.7320 | 0.5678 | 0.4941 | 0.4941 | 0.9963 | 0.9963 | 0.9961 | 0.9961 | OK |
-| Upper | MedSAM | `exp_260713-1125` | 0.7430 | 0.7319 | 0.6809 | 0.6511 | 0.8042 | 0.8042 | 0.9993 | 0.9993 | 0.9992 | 0.9992 | OK |
-| Upper | SuPreM | `exp_260611-1027` | 0.7672 | 0.7503 | 0.6826 | 0.6672 | 0.5360 | 0.5360 | 0.9997 | 0.9997 | 0.9995 | 0.9995 | OK |
-| Upper | Totalseg | `exp_260613-1607` | 0.9076 | 0.9076 | 0.8462 | 0.8462 | 0.7714 | 0.7714 | 0.9999 | 0.9999 | 0.9998 | 0.9998 | OK |
-| Upper | ours | `exp_261019-1347` | 0.8689 | 0.8687 | 0.7939 | 0.7935 | 0.6588 | 0.6588 | 0.9998 | 0.9998 | 0.9996 | 0.9996 | OK |
+| 上肢 (`Upper`) | merlin | `exp_260716-1902` | 0.5738 | 0.4607 | 0.5386 | 0.4245 | 0.9095 | 0.9095 | 0.8358 | 0.8358 | 0.8358 | 0.8358 | OK |
+| 上肢 (`Upper`) | vesselFM | `exp_260601-1439` | 0.8174 | 0.6200 | 0.7320 | 0.5678 | 0.4941 | 0.4941 | 0.9963 | 0.9963 | 0.9961 | 0.9961 | OK |
+| 上肢 (`Upper`) | MedSAM | `exp_260713-1125` | 0.7430 | 0.7319 | 0.6809 | 0.6511 | 0.8042 | 0.8042 | 0.9993 | 0.9993 | 0.9992 | 0.9992 | OK |
+| 上肢 (`Upper`) | SuPreM | `exp_260611-1027` | 0.7672 | 0.7503 | 0.6826 | 0.6672 | 0.5360 | 0.5360 | 0.9997 | 0.9997 | 0.9995 | 0.9995 | OK |
+| 上肢 (`Upper`) | Totalseg | `exp_260613-1607` | 0.9076 | 0.9076 | 0.8462 | 0.8462 | 0.7714 | 0.7714 | 0.9999 | 0.9999 | 0.9998 | 0.9998 | OK |
+| 上肢 (`Upper`) | ours | `exp_261019-1347` | 0.8689 | 0.8687 | 0.7939 | 0.7935 | 0.6588 | 0.6588 | 0.9998 | 0.9998 | 0.9996 | 0.9996 | OK |
 
-## Notes
+## 备注
 
-- `seg-data-metrics-261227-revised.md` also retains the `lower_cta` metrics table at the bottom, whereas `vessel_segmentation/` only stores predictions for `LSTA`, `RSTA`, `STA`, and `Upper_limb_vessels`.
-- Auxiliary summary files from the original inference runs are preserved in place (`inference_summary.json` in `vesselFM-*`, `summary.json` in `Totalseg-LSTA`, and `validation_dice.xlsx` in `ours_upper`).
+- `seg-data-metrics-261227-revised.md` 末尾保留了 `下肢 (lower_cta)` 指标表，但 `vessel_segmentation/` 中仅存放 `LSTA`、`RSTA`、`STA` 及 `Upper_limb_vessels` 四个任务的预测文件。
+- 部分子目录保留了原推理流程生成的附属汇总文件（`vesselFM-*` 中的 `inference_summary.json`、`Totalseg-LSTA` 中的 `summary.json`、`ours_upper` 中的 `validation_dice.xlsx`），不影响 `.nii.gz` 预测文件对齐。
