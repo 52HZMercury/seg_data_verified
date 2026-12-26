@@ -1,0 +1,19 @@
+{
+  "metadata_json": "metadata/neck_STA.json",
+  "checkpoint": "/workdir2/cn24/program/vesselFM-main/logs/exp_260601-1134/ckpts/best.ckpt",
+  "threshold": 0.5,
+  "num_cases": 2,
+  "mean_foreground_dice": null,
+  "cases": [
+    {
+      "case": "CT202350-20250803-1.3.12.2.1107.5.1.4.105525.30000025080223492039300026205",
+      "image": "/workdir2/cn24/data/neck_label_STA/neck/CT202350-20250803-1.3.12.2.1107.5.1.4.105525.30000025080223492039300026205.nii.gz",
+      "prediction": "/workdir2/cn24/program/vesselFM-main/logs/exp_260601-1134/validation_predictions/CT202350-20250803-1.3.12.2.1107.5.1.4.105525.30000025080223492039300026205_pred.nii.gz"
+    },
+    {
+      "case": "CT201984-20250801-1.3.12.2.1107.5.1.4.105525.30000025080100020688400014721",
+      "image": "/workdir2/cn24/data/neck_label_STA/neck/CT201984-20250801-1.3.12.2.1107.5.1.4.105525.30000025080100020688400014721.nii.gz",
+      "prediction": "/workdir2/cn24/program/vesselFM-main/logs/exp_260601-1134/validation_predictions/CT201984-20250801-1.3.12.2.1107.5.1.4.105525.30000025080100020688400014721_pred.nii.gz"
+    }
+  ]
+}

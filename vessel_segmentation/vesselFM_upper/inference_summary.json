@@ -1,0 +1,27 @@
+{
+  "metadata_json": "metadata/Upper_limb_vessels.json",
+  "checkpoint": "/workdir2/cn24/program/vesselFM-main/logs/exp_260601-1439/ckpts/best.ckpt",
+  "threshold": 0.5,
+  "num_cases": 3,
+  "mean_foreground_dice": 0.1168606473547803,
+  "cases": [
+    {
+      "case": "0040914549-20250411-1.2.156.112605.189250948012984.250411113647.3.9648.115152",
+      "image": "/workdir2/cn24/data/Upper_limb_vessels/image/0040914549-20250411-1.2.156.112605.189250948012984.250411113647.3.9648.115152.nii.gz",
+      "prediction": "/workdir2/cn24/program/vesselFM-main/logs/exp_260601-1439/validation_predictions/0040914549-20250411-1.2.156.112605.189250948012984.250411113647.3.9648.115152_pred.nii.gz",
+      "dice": 0.19991214781303396
+    },
+    {
+      "case": "0038937692-20240325-1.2.156.112605.189250948012984.240324201848.3.19892.278267",
+      "image": "/workdir2/cn24/data/Upper_limb_vessels/image/0038937692-20240325-1.2.156.112605.189250948012984.240324201848.3.19892.278267.nii.gz",
+      "prediction": "/workdir2/cn24/program/vesselFM-main/logs/exp_260601-1439/validation_predictions/0038937692-20240325-1.2.156.112605.189250948012984.240324201848.3.19892.278267_pred.nii.gz",
+      "dice": 0.09899228076032797
+    },
+    {
+      "case": "0000030482-20240625-1.2.156.112605.189250948012984.240624173746.3.10004.99199",
+      "image": "/workdir2/cn24/data/Upper_limb_vessels/image/0000030482-20240625-1.2.156.112605.189250948012984.240624173746.3.10004.99199.nii.gz",
+      "prediction": "/workdir2/cn24/program/vesselFM-main/logs/exp_260601-1439/validation_predictions/0000030482-20240625-1.2.156.112605.189250948012984.240624173746.3.10004.99199_pred.nii.gz",
+      "dice": 0.051677513490978995
+    }
+  ]
+}

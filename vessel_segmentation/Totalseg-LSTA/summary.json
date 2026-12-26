@@ -1,0 +1,58 @@
+{
+    "foreground_mean": {
+        "Dice": 0.6433019848123622,
+        "FN": 4527.5,
+        "FP": 4396.0,
+        "IoU": 0.47425179940736517,
+        "TN": 192658883.0,
+        "TP": 8033.5,
+        "n_pred": 12429.5,
+        "n_ref": 12561.0
+    },
+    "mean": {
+        "1": {
+            "Dice": 0.6433019848123622,
+            "FN": 4527.5,
+            "FP": 4396.0,
+            "IoU": 0.47425179940736517,
+            "TN": 192658883.0,
+            "TP": 8033.5,
+            "n_pred": 12429.5,
+            "n_ref": 12561.0
+        }
+    },
+    "metric_per_case": [
+        {
+            "metrics": {
+                "1": {
+                    "Dice": 0.6535665323418222,
+                    "FN": 5854,
+                    "FP": 2485,
+                    "IoU": 0.4854057389694539,
+                    "TN": 201572531,
+                    "TP": 7866,
+                    "n_pred": 10351,
+                    "n_ref": 13720
+                }
+            },
+            "prediction_file": "/workdir2/cn24/program/TotalSegmentator/logs/exp_260612-1748/weights/Dataset510_neck_STA/nnUNetTrainerNoMirroringIoU__nnUNetPlans__3d_fullres/fold_0/validation/CT201984-20250801-1.3.12.2.1107.5.1.4.105525.30000025080100020688400014721.nii.gz",
+            "reference_file": "/home/gx/.totalsegmentator_training/nnunet/nnUNet_preprocessed/Dataset510_neck_STA/gt_segmentations/CT201984-20250801-1.3.12.2.1107.5.1.4.105525.30000025080100020688400014721.nii.gz"
+        },
+        {
+            "metrics": {
+                "1": {
+                    "Dice": 0.6330374372829024,
+                    "FN": 3201,
+                    "FP": 6307,
+                    "IoU": 0.4630978598452764,
+                    "TN": 183745235,
+                    "TP": 8201,
+                    "n_pred": 14508,
+                    "n_ref": 11402
+                }
+            },
+            "prediction_file": "/workdir2/cn24/program/TotalSegmentator/logs/exp_260612-1748/weights/Dataset510_neck_STA/nnUNetTrainerNoMirroringIoU__nnUNetPlans__3d_fullres/fold_0/validation/CT202350-20250803-1.3.12.2.1107.5.1.4.105525.30000025080223492039300026205.nii.gz",
+            "reference_file": "/home/gx/.totalsegmentator_training/nnunet/nnUNet_preprocessed/Dataset510_neck_STA/gt_segmentations/CT202350-20250803-1.3.12.2.1107.5.1.4.105525.30000025080223492039300026205.nii.gz"
+        }
+    ]
+}
