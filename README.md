@@ -18,6 +18,21 @@ seg_data_verified/
     └── ours_{LSTA,RSTA,STA,upper}
 ```
 
+## 复算过程
+
+1. **GT 与几何一致性校验**
+   - 对 `neck_STA_GT/` 下全部 6 个验证集 GT（`CT201984`、`CT202350` × `LSTA / RSTA / STA`）与原始数据集逐字节比对 MD5；上肢验证集使用 `Upper_limb_vessels` 对应的 3 例 GT（`0000030482`、`0038937692`、`0040914549`）。
+   - 读取 `vessel_segmentation/` 下全部 24 个子目录中的 `.nii.gz` 预测文件，校验每个预测与对应 GT 的 `shape`、`affine` 是否一致，并按 `> 0` 二值化为布尔掩码。
+2. **原生分辨率全量指标复算（逐病例计算后取均值）**
+   - **混淆矩阵指标（`ACC`、`sensitivity`、`specificity`）**：在原始体素网格上统计 `TP / FP / FN / TN`，计算 `ACC = (TP + TN) / (TP + TN + FP + FN)`、`sensitivity = TP / (TP + FN)`、`specificity = TN / (TN + FP)`。
+   - **`clDice`**：在原始网格裁剪前景包围盒后，使用 `skimage.morphology.skeletonize(..., method="lee")`（`skimage 0.25.2`）提取 3D 骨架，计算拓扑精确率 `tprec = |sk_pred ∩ GT| / |sk_pred|`、拓扑召回率 `tsens = |sk_gt ∩ Pred| / |sk_gt|` 及调和平均 `2·tprec·tsens / (tprec + tsens)`。
+   - **`HD95`**：在原始网格上对掩码做边界补零（`border_value=0`）的 6-邻域腐蚀以提取表面体素，按 NIfTI 物理体素间距（mm）计算双向最近欧氏距离，合并两个方向距离集合后取 95 分位数（`np.percentile(concat(d_pg, d_gp), 95)`）。
+   - **`BC / SL`**：将预测与 GT 按最近邻（`order=0`）重采样至 `334/512 × 334/512 × 1.0 mm` 标准化空间并提取 Lee 3D 骨架；`SL` 为逐病例骨架体素数之比（`pred / GT`）的均值，`BC` 为逐病例骨架分叉点（26-邻域度 ≥ 3 的骨架体素经 26-连通聚类）数量之比（`pred / GT`）的均值。
+   - **基准反推校验**：先在 `Totalseg_upper` 与 4 月 `ours`（`exp_260426-1350`）上运行上述脚本，确认 7 项原生/拓扑指标均与原表保持 `0.0000` 误差后，再用同一脚本计算 10 月 `ours_upper`（`exp_261019-1347`）并写入指标表。
+3. **`Dice / IoU` 双口径核对**
+   - **统一 `CT_Seg` 流程复算**：对全部 24 组 `.nii.gz` 依次执行 `> 0` 二值化 → `Orientationd("RAS")` → `Spacingd((1.62, 1.62, 3.2), mode="nearest")` → `CropForegroundd(source_key=label, margin=30)`，计算 `include_background=True` 的宏平均 `Dice` 与 `IoU`。
+   - **逐模型原始验证口径核对**：按实验编号逐一核对各模型对应来源（`Totalseg` 及 `MedSAM-RSTA` 为 `CT_Seg` `.nii.gz` 复算；`ours` 为 `CT_Seg` 训练最优 `events.out.tfevents` / `best_metric_model_*.pth`；`merlin` 为 `best_result.json`；`vesselFM` 为 `train.log`；`MedSAM` 其余 3 组为 `train.log`；`SuPreM` 为 `metrics.csv`），并对存在日志偏差的 `Merlin / Upper`（`exp_260716-1902`）按 `best_result.json` 修正为 `0.4735 / 0.4433`。
+
 ## 核对结论（2026-12-27）
 
 已对 `vessel_segmentation/` 下全部 **24 个预测文件夹**（`LSTA`、`RSTA`、`STA`、`Upper_limb_vessels` × 6 个模型：`merlin`、`vesselFM`、`MedSAM`、`SuPreM`、`Totalseg`、`ours`）及 `neck_STA_GT/` 进行全量复核，对比 `seg-data-metrics-261227-revised.md`：
