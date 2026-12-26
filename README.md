@@ -66,5 +66,4 @@ seg_data_verified/
 
 ## 备注
 
-- `seg-data-metrics-261227-revised.md` 末尾保留了 `下肢 (lower_cta)` 指标表，但 `vessel_segmentation/` 中仅存放 `LSTA`、`RSTA`、`STA` 及 `Upper_limb_vessels` 四个任务的预测文件。
 - 部分子目录保留了原推理流程生成的附属汇总文件（`vesselFM-*` 中的 `inference_summary.json`、`Totalseg-LSTA` 中的 `summary.json`、`ours_upper` 中的 `validation_dice.xlsx`），不影响 `.nii.gz` 预测文件对齐。
